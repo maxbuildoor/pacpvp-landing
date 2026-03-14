@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>PacPVP — Trade. Taunt. Dominate.</title>
 <meta name="description" content="Social group trading Telegram bot on Pacifica DEX. Long and short Solana perps directly in your Telegram group.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -38,6 +38,9 @@ body {
   color: var(--black);
   overflow-x: hidden;
   cursor: none;
+  -webkit-text-size-adjust: 100%;
+  overflow-wrap: break-word;
+  word-break: break-word;
 }
 
 a, button { cursor: none; }
@@ -105,7 +108,8 @@ nav {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 0 24px;
+  padding: 0 max(24px, env(safe-area-inset-left));
+  padding-right: max(24px, env(safe-area-inset-right));
   height: 48px;
   border-bottom: 3px solid var(--yellow);
 }
@@ -158,18 +162,20 @@ nav {
 .hero {
   min-height: 100vh;
   background: var(--white);
-  display: grid;
-  grid-template-columns: repeat(12, 1fr);
   padding-top: 48px;
+  display: flex;
+  flex-direction: column;
   position: relative;
-  overflow: hidden;
 }
-.hero-yellow-block {
-  grid-column: 1 / 4;
-  grid-row: 1 / 3;
+.hero-top {
+  display: flex;
+  flex: 1;
+}
+.hero-yellow-strip {
+  width: 72px;
   background: var(--yellow);
   position: relative;
-  min-height: calc(100vh - 48px);
+  flex-shrink: 0;
 }
 .hero-yellow-label {
   position: absolute;
@@ -184,20 +190,19 @@ nav {
   white-space: nowrap;
   text-transform: uppercase;
 }
-.hero-content {
-  grid-column: 4 / 9;
-  grid-row: 1 / 3;
-  padding: 80px 40px 60px 40px;
+.hero-center {
+  flex: 1;
   display: flex;
   flex-direction: column;
   justify-content: center;
-  z-index: 2;
+  padding: 60px 48px;
+  min-width: 0;
 }
 .hero-headline {
   font-family: 'Barlow Condensed', sans-serif;
   font-weight: 900;
   font-style: italic;
-  font-size: clamp(90px, 14vw, 180px);
+  font-size: clamp(80px, 12vw, 180px);
   line-height: 0.85;
   margin-bottom: 40px;
 }
@@ -209,18 +214,28 @@ nav {
   padding-bottom: 4px;
 }
 .hero-headline .line-dominate { color: var(--black); }
+.hero-bottom {
+  display: flex;
+  border-top: 3px solid var(--black);
+}
+.hero-info {
+  flex: 1;
+  padding: 32px 48px 32px 120px;
+  display: flex;
+  align-items: center;
+  gap: 48px;
+  flex-wrap: wrap;
+}
 .hero-desc {
   font-size: 13px;
   color: rgba(10,10,10,0.7);
   line-height: 1.9;
-  max-width: 460px;
-  margin-bottom: 40px;
+  max-width: 420px;
 }
 .hero-actions {
   display: flex;
-  align-items: center;
-  gap: 20px;
-  flex-wrap: wrap;
+  flex-direction: column;
+  gap: 12px;
 }
 .hero-btn {
   display: inline-block;
@@ -234,6 +249,7 @@ nav {
   text-decoration: none;
   transition: background 0.2s, color 0.2s;
   border: none;
+  white-space: nowrap;
 }
 .hero-btn:hover {
   background: var(--orange);
@@ -244,13 +260,13 @@ nav {
   color: rgba(10,10,10,0.5);
 }
 .hero-live-panel {
-  grid-column: 9 / 13;
-  grid-row: 1 / 3;
+  width: 300px;
   background: var(--blue);
-  min-height: calc(100vh - 48px);
   padding: 20px 16px;
   display: flex;
   flex-direction: column;
+  flex-shrink: 0;
+  border-left: 3px solid var(--black);
 }
 .live-indicator {
   display: flex;
@@ -303,6 +319,9 @@ nav {
   color: var(--white);
   display: block;
   margin-top: 6px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 .trade-row-user {
   font-size: 10px;
@@ -347,25 +366,34 @@ nav {
   background: var(--white);
   border-top: 4px solid var(--black);
   position: relative;
-  padding: 80px 40px 80px 100px;
+  padding: 80px 40px 80px 40px;
+  display: flex;
+  gap: 0;
 }
 .how-label {
-  position: absolute;
-  left: 20px;
-  top: 50%;
+  flex-shrink: 0;
+  width: 64px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+}
+.how-label span {
+  display: block;
   transform: rotate(-90deg);
-  transform-origin: center;
+  white-space: nowrap;
   font-family: 'Barlow Condensed', sans-serif;
   font-weight: 900;
   font-style: italic;
   font-size: 64px;
   color: var(--black);
   line-height: 0.85;
-  white-space: nowrap;
 }
 .how-grid {
+  flex: 1;
   display: grid;
   grid-template-columns: repeat(4, 1fr);
+  min-width: 0;
 }
 .how-col {
   padding: 24px;
@@ -737,13 +765,9 @@ footer {
 
 /* TABLET */
 @media (max-width: 1024px) {
-  .hero-content {
-    grid-column: 4 / 9;
-    padding: 80px 24px 60px 24px;
-  }
-  .hero-headline {
-    font-size: clamp(72px, 10vw, 140px);
-  }
+  .hero-center { padding: 48px 32px; }
+  .hero-info { padding: 24px 32px 24px 32px; gap: 32px; }
+  .hero-live-panel { width: 260px; }
   .how-num { font-size: 80px; }
   .how-heading { font-size: 22px; }
   .lb-title { font-size: 56px; }
@@ -758,28 +782,25 @@ footer {
 @media (max-width: 900px) {
   .nav-links { display: none; }
 
-  .hero {
-    display: flex;
-    flex-direction: column;
-    min-height: auto;
-  }
-  .hero-yellow-block { display: none; }
-  .hero-content {
-    padding: 80px 24px 40px;
-  }
+  .hero-yellow-strip { width: 48px; }
+  .hero-bottom { flex-direction: column; }
   .hero-live-panel {
-    min-height: auto;
-    padding: 20px 24px;
+    width: 100%;
+    border-left: none;
+    border-top: 3px solid var(--black);
   }
+  .hero-info { padding: 24px; }
 
-  .how-it-works { padding: 60px 24px; }
+  .how-it-works { padding: 60px 24px; display: block; }
   .how-label { display: none; }
   .how-grid { grid-template-columns: 1fr 1fr; }
-  .how-col:nth-child(2) { border-right: none; }
+  .how-col { border-right: none; }
+  .how-col:nth-child(odd) { border-right: 3px solid var(--black); }
   .how-col:nth-child(1),
   .how-col:nth-child(2) {
     border-bottom: 3px solid var(--black);
   }
+  .how-col:last-child { border-right: none; }
 
   .leaderboard-section {
     grid-template-columns: 1fr;
@@ -809,18 +830,9 @@ footer {
   .nav-cta { font-size: 12px; padding: 6px 12px; }
 
   /* HERO */
-  .hero {
-    display: flex;
-    flex-direction: column;
-    min-height: 100svh;
-  }
-  .hero-yellow-block { display: none; }
-  .hero-live-panel { display: none; }
-  .hero-content {
-    padding: 68px 16px 40px;
-    flex: 1;
-    justify-content: center;
-  }
+  .hero { min-height: 100svh; }
+  .hero-yellow-strip { display: none; }
+  .hero-center { padding: 68px 16px 32px; }
   .hero-headline {
     font-size: clamp(56px, 16vw, 80px);
     margin-bottom: 24px;
@@ -828,10 +840,23 @@ footer {
   .hero-headline .line-taunt {
     border-bottom-width: 4px;
   }
+  .hero-bottom { flex-direction: column; }
+  .hero-info {
+    flex-direction: column;
+    padding: 24px 16px;
+    gap: 20px;
+  }
+  .hero-live-panel {
+    width: 100%;
+    border-left: none;
+    border-top: 3px solid var(--black);
+    padding: 16px;
+  }
+  .trade-row-symbol { font-size: 10px; }
+  .trade-row-side { font-size: 10px; padding: 3px 6px; }
   .hero-desc {
     font-size: 12px;
     line-height: 1.7;
-    margin-bottom: 28px;
   }
   .hero-actions {
     flex-direction: column;
@@ -849,7 +874,7 @@ footer {
   .marquee-text { font-size: 10px; }
 
   /* HOW IT WORKS */
-  .how-it-works { padding: 40px 16px; }
+  .how-it-works { padding: 40px 16px; display: block; }
   .how-label { display: none; }
   .how-grid { grid-template-columns: 1fr; }
   .how-col {
@@ -949,6 +974,7 @@ footer {
   .lb-title { font-size: 32px; }
   .final-headline { font-size: 40px; }
   .nav-logo-svg { height: 22px; }
+  .hero-center { padding: 60px 12px 24px; }
   .nav-cta { font-size: 11px; padding: 5px 10px; }
 }
 
@@ -993,47 +1019,53 @@ footer {
 
 <!-- HERO -->
 <section class="hero">
-  <div class="hero-yellow-block">
-    <span class="hero-yellow-label">POWERED BY PACIFICA DEX</span>
-  </div>
-  <div class="hero-content">
-    <div class="hero-headline reveal">
-      <div class="line-trade">TRADE.</div>
-      <div><span class="line-taunt">TAUNT.</span></div>
-      <div class="line-dominate">DOMINATE.</div>
+  <div class="hero-top">
+    <div class="hero-yellow-strip">
+      <span class="hero-yellow-label">POWERED BY PACIFICA DEX</span>
     </div>
-    <p class="hero-desc reveal" style="transition-delay:60ms">
-      Long and short Solana perps directly in your Telegram group.
-      Every trade you make announces to your crew in real time.
-      Compete on group leaderboards. Form clans. Countertrade your
-      enemies. Don't get liquidated.
-    </p>
-    <div class="hero-actions reveal" style="transition-delay:120ms">
-      <a href="https://t.me/PacPVPBot" target="_blank" rel="noopener" class="hero-btn">START TRADING FREE →</a>
-      <span class="hero-sub">or add @PacPVPBot to your group</span>
+    <div class="hero-center">
+      <div class="hero-headline reveal">
+        <div class="line-trade">TRADE.</div>
+        <div><span class="line-taunt">TAUNT.</span></div>
+        <div class="line-dominate">DOMINATE.</div>
+      </div>
     </div>
   </div>
-  <div class="hero-live-panel">
-    <div class="live-indicator">
-      <span class="live-dot"></span>
-      <span class="live-label">LIVE</span>
+  <div class="hero-bottom">
+    <div class="hero-info">
+      <p class="hero-desc reveal">
+        Long and short Solana perps directly in your Telegram group.
+        Every trade you make announces to your crew in real time.
+        Compete on group leaderboards. Form clans. Countertrade your
+        enemies. Don't get liquidated.
+      </p>
+      <div class="hero-actions reveal" style="transition-delay:60ms">
+        <a href="https://t.me/PacPVPBot" target="_blank" rel="noopener" class="hero-btn">START TRADING FREE →</a>
+        <span class="hero-sub">or add @PacPVPBot to your group</span>
+      </div>
     </div>
-    <div class="trade-rows">
-      <div class="trade-row" id="tr0">
-        <span class="trade-row-side side-long">LONG</span>
-        <span class="trade-row-symbol">BTC · 20X <span class="trade-row-user">@degen_max</span> <span class="trade-row-amount">$5,000</span> <span class="trade-row-time">2s ago</span></span>
+    <div class="hero-live-panel">
+      <div class="live-indicator">
+        <span class="live-dot"></span>
+        <span class="live-label">LIVE</span>
       </div>
-      <div class="trade-row" id="tr1">
-        <span class="trade-row-side side-short">SHORT</span>
-        <span class="trade-row-symbol">ETH · 10X <span class="trade-row-user">@bear_prophet</span> <span class="trade-row-amount">$2,000</span> <span class="trade-row-time">8s ago</span></span>
-      </div>
-      <div class="trade-row" id="tr2">
-        <span class="trade-row-side side-long">LONG</span>
-        <span class="trade-row-symbol">SOL · 5X <span class="trade-row-user">@solana_king</span> <span class="trade-row-amount">$800</span> <span class="trade-row-time">14s ago</span></span>
-      </div>
-      <div class="trade-row" id="tr3">
-        <span class="trade-row-side side-counter">COUNTER</span>
-        <span class="trade-row-symbol">BTC <span class="trade-row-user">@rekt_daily</span> vs <span class="trade-row-user">@degen_max</span></span>
+      <div class="trade-rows">
+        <div class="trade-row" id="tr0">
+          <span class="trade-row-side side-long">LONG</span>
+          <span class="trade-row-symbol">BTC · 20X <span class="trade-row-user">@degen_max</span> <span class="trade-row-amount">$5,000</span> <span class="trade-row-time">2s ago</span></span>
+        </div>
+        <div class="trade-row" id="tr1">
+          <span class="trade-row-side side-short">SHORT</span>
+          <span class="trade-row-symbol">ETH · 10X <span class="trade-row-user">@bear_prophet</span> <span class="trade-row-amount">$2,000</span> <span class="trade-row-time">8s ago</span></span>
+        </div>
+        <div class="trade-row" id="tr2">
+          <span class="trade-row-side side-long">LONG</span>
+          <span class="trade-row-symbol">SOL · 5X <span class="trade-row-user">@solana_king</span> <span class="trade-row-amount">$800</span> <span class="trade-row-time">14s ago</span></span>
+        </div>
+        <div class="trade-row" id="tr3">
+          <span class="trade-row-side side-counter">COUNTER</span>
+          <span class="trade-row-symbol">BTC <span class="trade-row-user">@rekt_daily</span> vs <span class="trade-row-user">@degen_max</span></span>
+        </div>
       </div>
     </div>
   </div>
@@ -1049,7 +1081,7 @@ footer {
 
 <!-- HOW IT WORKS -->
 <section class="how-it-works" id="how-it-works">
-  <div class="how-label">HOW IT<br>WORKS</div>
+  <div class="how-label"><span>HOW IT WORKS</span></div>
   <div class="how-grid">
     <div class="how-col reveal">
       <div class="how-num c1">01</div>
