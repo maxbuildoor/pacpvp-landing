@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 80" fill="none">
+  <!-- Yellow background block behind PAC -->
+  <rect x="0" y="0" width="160" height="80" fill="#FFE500"/>
+  <!-- Black background block behind PVP -->
+  <rect x="160" y="0" width="160" height="80" fill="#0A0A0A"/>
+
+  <!-- Crosshair element — top-left structural mark -->
+  <line x1="0" y1="40" x2="24" y2="40" stroke="#0A0A0A" stroke-width="2"/>
+  <line x1="12" y1="28" x2="12" y2="52" stroke="#0A0A0A" stroke-width="2"/>
+
+  <!-- Crosshair element — bottom-right structural mark -->
+  <line x1="296" y1="40" x2="320" y2="40" stroke="#FFE500" stroke-width="2"/>
+  <line x1="308" y1="28" x2="308" y2="52" stroke="#FFE500" stroke-width="2"/>
+
+  <!-- Diagonal slash between halves -->
+  <polygon points="152,0 168,0 160,80 144,80" fill="#E8001D"/>
+
+  <!-- PAC text — black on yellow -->
+  <text x="80" y="60" text-anchor="middle" font-family="'Barlow Condensed', sans-serif" font-weight="900" font-style="italic" font-size="58" fill="#0A0A0A" letter-spacing="-1">PAC</text>
+
+  <!-- PVP text — yellow on black -->
+  <text x="240" y="60" text-anchor="middle" font-family="'Barlow Condensed', sans-serif" font-weight="900" font-style="italic" font-size="58" fill="#FFE500" letter-spacing="-1">PVP</text>
+
+  <!-- Small structural labels -->
+  <text x="30" y="14" font-family="'IBM Plex Mono', monospace" font-size="7" fill="#0A0A0A" opacity="0.5" letter-spacing="0.12em">TRADE</text>
+  <text x="270" y="14" font-family="'IBM Plex Mono', monospace" font-size="7" fill="#FFE500" opacity="0.5" letter-spacing="0.12em" text-anchor="middle">DOMINATE</text>
+
+  <!-- Bottom accent line -->
+  <rect x="0" y="76" width="320" height="4" fill="#FF2D87"/>
+</svg>

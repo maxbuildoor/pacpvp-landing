@@ -1,0 +1,1315 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PacPVP — Trade. Taunt. Dominate.</title>
+<meta name="description" content="Social group trading Telegram bot on Pacifica DEX. Long and short Solana perps directly in your Telegram group.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@1,900&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --black: #0A0A0A;
+  --white: #F5F0E8;
+  --yellow: #FFE500;
+  --red: #E8001D;
+  --blue: #0038FF;
+  --green: #00C44F;
+  --orange: #FF5C00;
+  --pink: #FF2D87;
+}
+
+*, *::before, *::after {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+  border-radius: 0 !important;
+}
+
+html {
+  scroll-behavior: smooth;
+  cursor: none;
+}
+
+body {
+  font-family: 'IBM Plex Mono', monospace;
+  background: var(--white);
+  color: var(--black);
+  overflow-x: hidden;
+  cursor: none;
+}
+
+a, button { cursor: none; }
+
+.barlow {
+  font-family: 'Barlow Condensed', sans-serif;
+  font-weight: 900;
+  font-style: italic;
+}
+
+/* CUSTOM CURSOR */
+#cursor {
+  position: fixed;
+  top: 0;
+  left: 0;
+  pointer-events: none;
+  z-index: 99999;
+  width: 24px;
+  height: 24px;
+  will-change: left, top;
+}
+#cursor .h, #cursor .v {
+  position: absolute;
+  background: var(--orange);
+  transition: transform 0.15s ease;
+}
+#cursor .h {
+  width: 24px;
+  height: 1px;
+  top: 50%;
+  left: 0;
+  transform: translateY(-0.5px);
+}
+#cursor .v {
+  width: 1px;
+  height: 24px;
+  left: 50%;
+  top: 0;
+  transform: translateX(-0.5px);
+}
+#cursor.hovering .h {
+  transform: translateY(-0.5px) scaleX(2);
+}
+#cursor.hovering .v {
+  transform: translateX(-0.5px) scaleY(2);
+}
+
+/* SCROLL REVEAL */
+.reveal {
+  opacity: 0;
+  transition: opacity 0.3s ease;
+}
+.reveal.visible {
+  opacity: 1;
+}
+
+/* NAV */
+nav {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 1000;
+  background: var(--black);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 24px;
+  height: 48px;
+  border-bottom: 3px solid var(--yellow);
+}
+.nav-logo {
+  text-decoration: none;
+  display: flex;
+  align-items: center;
+  flex-shrink: 0;
+}
+.nav-logo-svg {
+  height: 28px;
+  width: auto;
+}
+.nav-links {
+  display: flex;
+  gap: 24px;
+  list-style: none;
+}
+.nav-links a {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: 0.15em;
+  color: rgba(245,240,232,0.6);
+  text-decoration: none;
+  transition: color 0.2s;
+}
+.nav-links a:hover {
+  color: var(--yellow);
+}
+.nav-cta {
+  display: inline-block;
+  background: var(--yellow);
+  color: var(--black);
+  font-family: 'Barlow Condensed', sans-serif;
+  font-weight: 900;
+  font-style: italic;
+  font-size: 14px;
+  padding: 8px 18px;
+  text-decoration: none;
+  transition: background 0.2s;
+  border: none;
+  white-space: nowrap;
+}
+.nav-cta:hover {
+  background: var(--orange);
+}
+
+/* HERO */
+.hero {
+  min-height: 100vh;
+  background: var(--white);
+  display: grid;
+  grid-template-columns: repeat(12, 1fr);
+  padding-top: 48px;
+  position: relative;
+  overflow: hidden;
+}
+.hero-yellow-block {
+  grid-column: 1 / 4;
+  grid-row: 1 / 3;
+  background: var(--yellow);
+  position: relative;
+  min-height: calc(100vh - 48px);
+}
+.hero-yellow-label {
+  position: absolute;
+  right: 12px;
+  top: 50%;
+  transform: rotate(-90deg) translateX(50%);
+  transform-origin: right center;
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 9px;
+  color: var(--black);
+  letter-spacing: 0.15em;
+  white-space: nowrap;
+  text-transform: uppercase;
+}
+.hero-content {
+  grid-column: 4 / 9;
+  grid-row: 1 / 3;
+  padding: 80px 40px 60px 40px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  z-index: 2;
+}
+.hero-headline {
+  font-family: 'Barlow Condensed', sans-serif;
+  font-weight: 900;
+  font-style: italic;
+  font-size: clamp(90px, 14vw, 180px);
+  line-height: 0.85;
+  margin-bottom: 40px;
+}
+.hero-headline .line-trade { color: var(--black); }
+.hero-headline .line-taunt {
+  color: var(--pink);
+  display: inline-block;
+  border-bottom: 6px solid var(--pink);
+  padding-bottom: 4px;
+}
+.hero-headline .line-dominate { color: var(--black); }
+.hero-desc {
+  font-size: 13px;
+  color: rgba(10,10,10,0.7);
+  line-height: 1.9;
+  max-width: 460px;
+  margin-bottom: 40px;
+}
+.hero-actions {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  flex-wrap: wrap;
+}
+.hero-btn {
+  display: inline-block;
+  background: var(--black);
+  color: var(--yellow);
+  font-family: 'Barlow Condensed', sans-serif;
+  font-weight: 900;
+  font-style: italic;
+  font-size: 18px;
+  padding: 14px 32px;
+  text-decoration: none;
+  transition: background 0.2s, color 0.2s;
+  border: none;
+}
+.hero-btn:hover {
+  background: var(--orange);
+  color: var(--black);
+}
+.hero-sub {
+  font-size: 11px;
+  color: rgba(10,10,10,0.5);
+}
+.hero-live-panel {
+  grid-column: 9 / 13;
+  grid-row: 1 / 3;
+  background: var(--blue);
+  min-height: calc(100vh - 48px);
+  padding: 20px 16px;
+  display: flex;
+  flex-direction: column;
+}
+.live-indicator {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 24px;
+}
+.live-dot {
+  width: 6px;
+  height: 6px;
+  background: var(--yellow);
+  display: inline-block;
+  animation: blink 0.8s infinite;
+}
+@keyframes blink {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0; }
+}
+.live-label {
+  font-size: 9px;
+  color: var(--yellow);
+  letter-spacing: 0.1em;
+}
+.trade-rows {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 0;
+}
+.trade-row {
+  border-bottom: 1px solid rgba(255,229,0,0.3);
+  padding: 14px 0;
+  transition: background 0.4s ease;
+}
+.trade-row-side {
+  display: inline-block;
+  font-family: 'Barlow Condensed', sans-serif;
+  font-weight: 900;
+  font-style: italic;
+  font-size: 12px;
+  padding: 4px 8px;
+  margin-right: 8px;
+}
+.side-long { background: var(--green); color: var(--black); }
+.side-short { background: var(--red); color: var(--white); }
+.side-counter { background: var(--pink); color: var(--white); }
+.trade-row-symbol {
+  font-size: 11px;
+  color: var(--white);
+  display: block;
+  margin-top: 6px;
+}
+.trade-row-user {
+  font-size: 10px;
+  color: var(--yellow);
+}
+.trade-row-amount {
+  font-size: 10px;
+  color: rgba(245,240,232,0.6);
+  margin-left: 8px;
+}
+.trade-row-time {
+  font-size: 9px;
+  color: rgba(245,240,232,0.3);
+  margin-left: 8px;
+}
+
+/* MARQUEE */
+.marquee-strip {
+  background: var(--black);
+  border-top: 3px solid var(--yellow);
+  border-bottom: 3px solid var(--yellow);
+  overflow: hidden;
+  white-space: nowrap;
+}
+.marquee-inner {
+  display: inline-flex;
+  animation: marquee 18s linear infinite;
+}
+.marquee-text {
+  font-size: 11px;
+  color: var(--yellow);
+  padding: 8px 0;
+  white-space: nowrap;
+}
+@keyframes marquee {
+  0% { transform: translateX(0); }
+  100% { transform: translateX(-50%); }
+}
+
+/* HOW IT WORKS */
+.how-it-works {
+  background: var(--white);
+  border-top: 4px solid var(--black);
+  position: relative;
+  padding: 80px 40px 80px 100px;
+}
+.how-label {
+  position: absolute;
+  left: 20px;
+  top: 50%;
+  transform: rotate(-90deg);
+  transform-origin: center;
+  font-family: 'Barlow Condensed', sans-serif;
+  font-weight: 900;
+  font-style: italic;
+  font-size: 64px;
+  color: var(--black);
+  line-height: 0.85;
+  white-space: nowrap;
+}
+.how-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+}
+.how-col {
+  padding: 24px;
+  border-right: 3px solid var(--black);
+  display: flex;
+  flex-direction: column;
+}
+.how-col:last-child { border-right: none; }
+.how-num {
+  font-family: 'Barlow Condensed', sans-serif;
+  font-weight: 900;
+  font-style: italic;
+  font-size: 120px;
+  line-height: 0.85;
+  margin-bottom: 24px;
+}
+.how-num.c1 { color: var(--yellow); }
+.how-num.c2 { color: var(--red); }
+.how-num.c3 { color: var(--blue); }
+.how-num.c4 { color: var(--green); }
+.how-heading {
+  font-family: 'Barlow Condensed', sans-serif;
+  font-weight: 900;
+  font-style: italic;
+  font-size: 28px;
+  color: var(--black);
+  margin-bottom: 16px;
+}
+.how-body {
+  font-size: 11px;
+  color: rgba(10,10,10,0.6);
+  line-height: 1.9;
+  margin-bottom: 16px;
+  flex: 1;
+}
+.how-cmd {
+  font-size: 11px;
+  margin-top: auto;
+}
+.how-cmd.c1 { color: var(--yellow); }
+.how-cmd.c2 { color: var(--red); }
+.how-cmd.c3 { color: var(--blue); }
+.how-cmd.c4 { color: var(--green); }
+
+/* FEATURES */
+.features-section {
+  background: var(--yellow);
+  border-top: 4px solid var(--black);
+  border-bottom: 4px solid var(--black);
+  padding: 0;
+}
+.features-title {
+  font-family: 'Barlow Condensed', sans-serif;
+  font-weight: 900;
+  font-style: italic;
+  font-size: 100px;
+  color: var(--black);
+  line-height: 0.85;
+  padding: 40px 40px 20px;
+}
+.features-rule {
+  height: 3px;
+  background: var(--black);
+}
+.features-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+}
+.feature-block {
+  border: 3px solid var(--black);
+  padding: 20px 24px;
+  margin: -1.5px;
+}
+.feature-block:nth-child(odd) { background: var(--yellow); }
+.feature-block:nth-child(even) { background: var(--white); }
+.feature-tag {
+  font-size: 9px;
+  color: rgba(10,10,10,0.5);
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  margin-bottom: 8px;
+}
+.feature-name {
+  font-family: 'Barlow Condensed', sans-serif;
+  font-weight: 900;
+  font-style: italic;
+  font-size: 26px;
+  color: var(--black);
+  margin-bottom: 8px;
+}
+.feature-desc {
+  font-size: 11px;
+  color: rgba(10,10,10,0.65);
+  line-height: 1.7;
+}
+
+/* LEADERBOARD */
+.leaderboard-section {
+  background: var(--blue);
+  border-top: 4px solid var(--black);
+  padding: 60px 40px;
+  display: grid;
+  grid-template-columns: 55% 45%;
+  gap: 40px;
+  position: relative;
+  overflow: hidden;
+}
+.lb-left {}
+.lb-title {
+  font-family: 'Barlow Condensed', sans-serif;
+  font-weight: 900;
+  font-style: italic;
+  font-size: 72px;
+  color: var(--yellow);
+  line-height: 0.85;
+  margin-bottom: 12px;
+}
+.lb-subtitle {
+  font-size: 10px;
+  color: rgba(245,240,232,0.5);
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  margin-bottom: 32px;
+}
+.lb-row {
+  display: grid;
+  grid-template-columns: 60px 1fr auto;
+  align-items: center;
+  border-bottom: 1px solid rgba(245,240,232,0.2);
+  padding: 16px 0;
+}
+.lb-rank {
+  font-family: 'Barlow Condensed', sans-serif;
+  font-weight: 900;
+  font-style: italic;
+  font-size: 48px;
+}
+.lb-rank.r1 { color: var(--yellow); }
+.lb-rank.r2 { color: rgba(245,240,232,0.7); }
+.lb-rank.r3 { color: rgba(245,240,232,0.5); }
+.lb-rank.r4, .lb-rank.r5 { color: rgba(245,240,232,0.3); }
+.lb-user {
+  font-size: 12px;
+  color: var(--white);
+}
+.lb-vol {
+  font-size: 10px;
+  color: rgba(245,240,232,0.4);
+  display: block;
+  margin-top: 2px;
+}
+.lb-pnl {
+  font-family: 'Barlow Condensed', sans-serif;
+  font-weight: 900;
+  font-style: italic;
+  font-size: 20px;
+}
+.lb-pnl.pos { color: var(--green); }
+.lb-pnl.neg { color: var(--red); }
+
+.lb-right {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+.lb-bg-num {
+  font-family: 'Barlow Condensed', sans-serif;
+  font-weight: 900;
+  font-style: italic;
+  font-size: 280px;
+  color: rgba(255,255,255,0.06);
+  position: absolute;
+  right: -20px;
+  top: 50%;
+  transform: translateY(-50%);
+  line-height: 0.85;
+}
+.lb-stat {
+  margin-bottom: 32px;
+  position: relative;
+  z-index: 2;
+}
+.lb-stat-num {
+  font-family: 'Barlow Condensed', sans-serif;
+  font-weight: 900;
+  font-style: italic;
+  color: var(--yellow);
+}
+.lb-stat-num.big { font-size: 64px; }
+.lb-stat-num.med { font-size: 48px; color: var(--white); }
+.lb-stat-label {
+  font-size: 11px;
+  color: rgba(245,240,232,0.5);
+  margin-top: 4px;
+}
+.lb-stat-divider {
+  width: 40px;
+  height: 2px;
+  background: rgba(245,240,232,0.15);
+  margin: 16px 0;
+}
+
+/* COMMANDS */
+.commands-section {
+  background: var(--white);
+  border-top: 4px solid var(--black);
+  padding: 60px 40px;
+  position: relative;
+  overflow: hidden;
+}
+.commands-bg-text {
+  position: absolute;
+  right: -40px;
+  top: 20px;
+  font-family: 'Barlow Condensed', sans-serif;
+  font-weight: 900;
+  font-style: italic;
+  font-size: 200px;
+  color: var(--black);
+  opacity: 0.06;
+  line-height: 0.85;
+  pointer-events: none;
+}
+.commands-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0;
+  position: relative;
+  z-index: 2;
+}
+.cmd-col {
+  padding: 0 24px;
+  border-right: 3px solid var(--black);
+}
+.cmd-col:last-child { border-right: none; }
+.cmd-col-accent {
+  height: 4px;
+  margin-bottom: 16px;
+}
+.cmd-col-accent.trading { background: var(--green); }
+.cmd-col-accent.social { background: var(--blue); }
+.cmd-col-accent.clans { background: var(--orange); }
+.cmd-col-title {
+  font-family: 'Barlow Condensed', sans-serif;
+  font-weight: 900;
+  font-style: italic;
+  font-size: 24px;
+  margin-bottom: 20px;
+}
+.cmd-col-title.trading { color: var(--green); }
+.cmd-col-title.social { color: var(--blue); }
+.cmd-col-title.clans { color: var(--orange); }
+.cmd-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  padding: 8px 0;
+  border-bottom: 1px solid rgba(10,10,10,0.15);
+  gap: 12px;
+}
+.cmd-name {
+  font-size: 11px;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+.cmd-name.trading { color: var(--green); }
+.cmd-name.social { color: var(--blue); }
+.cmd-name.clans { color: var(--orange); }
+.cmd-desc {
+  font-size: 10px;
+  color: rgba(10,10,10,0.5);
+  text-align: right;
+}
+
+/* FINAL CTA */
+.final-cta {
+  background: var(--black);
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  min-height: 400px;
+}
+.final-left {
+  padding: 80px 40px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+.final-headline {
+  font-family: 'Barlow Condensed', sans-serif;
+  font-weight: 900;
+  font-style: italic;
+  font-size: 90px;
+  line-height: 0.85;
+  margin-bottom: 32px;
+}
+.final-headline .w { color: var(--white); }
+.final-headline .y { color: var(--yellow); }
+.final-sub {
+  font-size: 13px;
+  color: rgba(245,240,232,0.5);
+  line-height: 1.9;
+}
+.final-right {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 40px;
+}
+.final-btn {
+  display: block;
+  width: 100%;
+  height: 72px;
+  background: var(--yellow);
+  color: var(--black);
+  font-family: 'Barlow Condensed', sans-serif;
+  font-weight: 900;
+  font-style: italic;
+  font-size: 22px;
+  text-decoration: none;
+  text-align: center;
+  line-height: 72px;
+  transition: background 0.2s;
+  border: none;
+}
+.final-btn:hover {
+  background: var(--orange);
+}
+.final-powered {
+  font-size: 10px;
+  color: rgba(245,240,232,0.3);
+  margin-top: 16px;
+  text-align: center;
+}
+
+/* FOOTER */
+footer {
+  background: var(--white);
+  border-top: 3px solid var(--black);
+  padding: 24px 40px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.footer-logo {
+  font-family: 'Barlow Condensed', sans-serif;
+  font-weight: 900;
+  font-style: italic;
+  font-size: 18px;
+  color: var(--black);
+}
+.footer-links {
+  font-size: 10px;
+  color: rgba(10,10,10,0.4);
+}
+.footer-links a {
+  color: rgba(10,10,10,0.4);
+  text-decoration: none;
+  transition: color 0.2s;
+}
+.footer-links a:hover {
+  color: var(--black);
+}
+.footer-copy {
+  font-size: 10px;
+  color: rgba(10,10,10,0.3);
+}
+
+/* TABLET */
+@media (max-width: 1024px) {
+  .hero-content {
+    grid-column: 4 / 9;
+    padding: 80px 24px 60px 24px;
+  }
+  .hero-headline {
+    font-size: clamp(72px, 10vw, 140px);
+  }
+  .how-num { font-size: 80px; }
+  .how-heading { font-size: 22px; }
+  .lb-title { font-size: 56px; }
+  .lb-rank { font-size: 36px; }
+  .lb-stat-num.big { font-size: 48px; }
+  .lb-stat-num.med { font-size: 36px; }
+  .final-headline { font-size: 64px; }
+  .commands-bg-text { font-size: 140px; }
+}
+
+/* TABLET SMALL */
+@media (max-width: 900px) {
+  .nav-links { display: none; }
+
+  .hero {
+    display: flex;
+    flex-direction: column;
+    min-height: auto;
+  }
+  .hero-yellow-block { display: none; }
+  .hero-content {
+    padding: 80px 24px 40px;
+  }
+  .hero-live-panel {
+    min-height: auto;
+    padding: 20px 24px;
+  }
+
+  .how-it-works { padding: 60px 24px; }
+  .how-label { display: none; }
+  .how-grid { grid-template-columns: 1fr 1fr; }
+  .how-col:nth-child(2) { border-right: none; }
+  .how-col:nth-child(1),
+  .how-col:nth-child(2) {
+    border-bottom: 3px solid var(--black);
+  }
+
+  .leaderboard-section {
+    grid-template-columns: 1fr;
+    padding: 40px 24px;
+  }
+
+  .commands-section { padding: 40px 24px; }
+  .commands-grid { grid-template-columns: 1fr 1fr; }
+  .cmd-col:nth-child(2) { border-right: none; }
+  .cmd-col:last-child {
+    grid-column: 1 / -1;
+    border-right: none;
+    border-top: 3px solid var(--black);
+    padding-top: 24px;
+  }
+
+  .final-cta { grid-template-columns: 1fr; }
+  .final-left { padding: 60px 24px 20px; }
+  .final-right { padding: 20px 24px 60px; }
+}
+
+/* MOBILE */
+@media (max-width: 640px) {
+  /* NAV */
+  nav { padding: 0 12px; height: 44px; }
+  .nav-links { display: none; }
+  .nav-cta { font-size: 12px; padding: 6px 12px; }
+
+  /* HERO */
+  .hero {
+    display: flex;
+    flex-direction: column;
+    min-height: 100svh;
+  }
+  .hero-yellow-block { display: none; }
+  .hero-live-panel { display: none; }
+  .hero-content {
+    padding: 68px 16px 40px;
+    flex: 1;
+    justify-content: center;
+  }
+  .hero-headline {
+    font-size: clamp(56px, 16vw, 80px);
+    margin-bottom: 24px;
+  }
+  .hero-headline .line-taunt {
+    border-bottom-width: 4px;
+  }
+  .hero-desc {
+    font-size: 12px;
+    line-height: 1.7;
+    margin-bottom: 28px;
+  }
+  .hero-actions {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 12px;
+  }
+  .hero-btn {
+    font-size: 16px;
+    padding: 12px 24px;
+    width: 100%;
+    text-align: center;
+  }
+
+  /* MARQUEE */
+  .marquee-text { font-size: 10px; }
+
+  /* HOW IT WORKS */
+  .how-it-works { padding: 40px 16px; }
+  .how-label { display: none; }
+  .how-grid { grid-template-columns: 1fr; }
+  .how-col {
+    border-right: none;
+    border-bottom: 3px solid var(--black);
+    padding: 20px 0;
+  }
+  .how-col:last-child { border-bottom: none; }
+  .how-num { font-size: 72px; margin-bottom: 12px; }
+  .how-heading { font-size: 24px; margin-bottom: 8px; }
+  .how-body { font-size: 11px; margin-bottom: 12px; }
+
+  /* FEATURES */
+  .features-title {
+    font-size: clamp(48px, 14vw, 72px);
+    padding: 24px 16px 12px;
+  }
+  .features-grid { grid-template-columns: 1fr; }
+  .feature-block { padding: 16px; }
+  .feature-name { font-size: 22px; }
+
+  /* LEADERBOARD */
+  .leaderboard-section {
+    grid-template-columns: 1fr;
+    padding: 32px 16px;
+    gap: 32px;
+  }
+  .lb-title {
+    font-size: clamp(36px, 10vw, 56px);
+    margin-bottom: 8px;
+  }
+  .lb-row {
+    grid-template-columns: 40px 1fr auto;
+    padding: 12px 0;
+  }
+  .lb-rank { font-size: 32px; }
+  .lb-user { font-size: 11px; }
+  .lb-vol { font-size: 9px; }
+  .lb-pnl { font-size: 16px; }
+  .lb-bg-num { display: none; }
+  .lb-stat-num.big { font-size: 40px; }
+  .lb-stat-num.med { font-size: 32px; }
+  .lb-stat { margin-bottom: 20px; }
+
+  /* COMMANDS */
+  .commands-section { padding: 32px 16px; }
+  .commands-bg-text { display: none; }
+  .commands-grid { grid-template-columns: 1fr; }
+  .cmd-col {
+    border-right: none;
+    border-bottom: 3px solid var(--black);
+    padding: 20px 0;
+  }
+  .cmd-col:last-child {
+    border-bottom: none;
+    border-top: none;
+    grid-column: auto;
+    padding-top: 20px;
+  }
+  .cmd-row { gap: 8px; }
+  .cmd-name { font-size: 10px; }
+  .cmd-desc { font-size: 9px; }
+
+  /* FINAL CTA */
+  .final-cta {
+    grid-template-columns: 1fr;
+    min-height: auto;
+  }
+  .final-left { padding: 40px 16px 20px; }
+  .final-headline {
+    font-size: clamp(44px, 12vw, 64px);
+    margin-bottom: 20px;
+  }
+  .final-sub { font-size: 12px; }
+  .final-right { padding: 16px 16px 40px; }
+  .final-btn {
+    font-size: 18px;
+    height: 60px;
+    line-height: 60px;
+  }
+
+  /* FOOTER */
+  footer {
+    flex-direction: column;
+    gap: 12px;
+    text-align: center;
+    padding: 20px 16px;
+  }
+}
+
+/* SMALL MOBILE */
+@media (max-width: 380px) {
+  .hero-headline { font-size: 48px; }
+  .hero-btn { font-size: 14px; padding: 10px 16px; }
+  .how-num { font-size: 56px; }
+  .features-title { font-size: 40px; }
+  .lb-title { font-size: 32px; }
+  .final-headline { font-size: 40px; }
+  .nav-logo-svg { height: 22px; }
+  .nav-cta { font-size: 11px; padding: 5px 10px; }
+}
+
+/* TOUCH DEVICES — restore native cursor */
+@media (hover: none) and (pointer: coarse) {
+  html, body, a, button { cursor: auto; }
+  #cursor { display: none !important; }
+}
+</style>
+</head>
+<body>
+
+<!-- CURSOR -->
+<div id="cursor"><div class="h"></div><div class="v"></div></div>
+
+<!-- NAV -->
+<nav>
+  <a href="#" class="nav-logo" aria-label="PacPVP Home">
+    <svg class="nav-logo-svg" viewBox="0 0 320 80" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <rect x="0" y="0" width="160" height="80" fill="#FFE500"/>
+      <rect x="160" y="0" width="160" height="80" fill="#0A0A0A"/>
+      <line x1="0" y1="40" x2="24" y2="40" stroke="#0A0A0A" stroke-width="2"/>
+      <line x1="12" y1="28" x2="12" y2="52" stroke="#0A0A0A" stroke-width="2"/>
+      <line x1="296" y1="40" x2="320" y2="40" stroke="#FFE500" stroke-width="2"/>
+      <line x1="308" y1="28" x2="308" y2="52" stroke="#FFE500" stroke-width="2"/>
+      <polygon points="152,0 168,0 160,80 144,80" fill="#E8001D"/>
+      <text x="80" y="60" text-anchor="middle" font-family="'Barlow Condensed', sans-serif" font-weight="900" font-style="italic" font-size="58" fill="#0A0A0A" letter-spacing="-1">PAC</text>
+      <text x="240" y="60" text-anchor="middle" font-family="'Barlow Condensed', sans-serif" font-weight="900" font-style="italic" font-size="58" fill="#FFE500" letter-spacing="-1">PVP</text>
+      <text x="30" y="14" font-family="'IBM Plex Mono', monospace" font-size="7" fill="#0A0A0A" opacity="0.5" letter-spacing="0.12em">TRADE</text>
+      <text x="270" y="14" font-family="'IBM Plex Mono', monospace" font-size="7" fill="#FFE500" opacity="0.5" letter-spacing="0.12em" text-anchor="middle">DOMINATE</text>
+      <rect x="0" y="76" width="320" height="4" fill="#FF2D87"/>
+    </svg>
+  </a>
+  <ul class="nav-links">
+    <li><a href="#how-it-works">HOW IT WORKS</a></li>
+    <li><a href="#features">FEATURES</a></li>
+    <li><a href="#commands">COMMANDS</a></li>
+    <li><a href="#leaderboard">LEADERBOARD</a></li>
+  </ul>
+  <a href="https://t.me/PacPVPBot" target="_blank" rel="noopener" class="nav-cta">OPEN IN TELEGRAM →</a>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-yellow-block">
+    <span class="hero-yellow-label">POWERED BY PACIFICA DEX</span>
+  </div>
+  <div class="hero-content">
+    <div class="hero-headline reveal">
+      <div class="line-trade">TRADE.</div>
+      <div><span class="line-taunt">TAUNT.</span></div>
+      <div class="line-dominate">DOMINATE.</div>
+    </div>
+    <p class="hero-desc reveal" style="transition-delay:60ms">
+      Long and short Solana perps directly in your Telegram group.
+      Every trade you make announces to your crew in real time.
+      Compete on group leaderboards. Form clans. Countertrade your
+      enemies. Don't get liquidated.
+    </p>
+    <div class="hero-actions reveal" style="transition-delay:120ms">
+      <a href="https://t.me/PacPVPBot" target="_blank" rel="noopener" class="hero-btn">START TRADING FREE →</a>
+      <span class="hero-sub">or add @PacPVPBot to your group</span>
+    </div>
+  </div>
+  <div class="hero-live-panel">
+    <div class="live-indicator">
+      <span class="live-dot"></span>
+      <span class="live-label">LIVE</span>
+    </div>
+    <div class="trade-rows">
+      <div class="trade-row" id="tr0">
+        <span class="trade-row-side side-long">LONG</span>
+        <span class="trade-row-symbol">BTC · 20X <span class="trade-row-user">@degen_max</span> <span class="trade-row-amount">$5,000</span> <span class="trade-row-time">2s ago</span></span>
+      </div>
+      <div class="trade-row" id="tr1">
+        <span class="trade-row-side side-short">SHORT</span>
+        <span class="trade-row-symbol">ETH · 10X <span class="trade-row-user">@bear_prophet</span> <span class="trade-row-amount">$2,000</span> <span class="trade-row-time">8s ago</span></span>
+      </div>
+      <div class="trade-row" id="tr2">
+        <span class="trade-row-side side-long">LONG</span>
+        <span class="trade-row-symbol">SOL · 5X <span class="trade-row-user">@solana_king</span> <span class="trade-row-amount">$800</span> <span class="trade-row-time">14s ago</span></span>
+      </div>
+      <div class="trade-row" id="tr3">
+        <span class="trade-row-side side-counter">COUNTER</span>
+        <span class="trade-row-symbol">BTC <span class="trade-row-user">@rekt_daily</span> vs <span class="trade-row-user">@degen_max</span></span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- MARQUEE -->
+<div class="marquee-strip">
+  <div class="marquee-inner">
+    <span class="marquee-text">&nbsp;&nbsp;$43.2M VOLUME TODAY&nbsp;&nbsp;///&nbsp;&nbsp;8,421 ACTIVE TRADERS&nbsp;&nbsp;///&nbsp;&nbsp;2,341 GROUPS&nbsp;&nbsp;///&nbsp;&nbsp;394 CLANS&nbsp;&nbsp;///&nbsp;&nbsp;$19,200 RAKEBACK PAID THIS WEEK&nbsp;&nbsp;///&nbsp;&nbsp;142 LIQUIDATIONS TODAY&nbsp;&nbsp;///&nbsp;&nbsp;DON'T BE THE 143RD&nbsp;&nbsp;///&nbsp;&nbsp;</span>
+    <span class="marquee-text">&nbsp;&nbsp;$43.2M VOLUME TODAY&nbsp;&nbsp;///&nbsp;&nbsp;8,421 ACTIVE TRADERS&nbsp;&nbsp;///&nbsp;&nbsp;2,341 GROUPS&nbsp;&nbsp;///&nbsp;&nbsp;394 CLANS&nbsp;&nbsp;///&nbsp;&nbsp;$19,200 RAKEBACK PAID THIS WEEK&nbsp;&nbsp;///&nbsp;&nbsp;142 LIQUIDATIONS TODAY&nbsp;&nbsp;///&nbsp;&nbsp;DON'T BE THE 143RD&nbsp;&nbsp;///&nbsp;&nbsp;</span>
+  </div>
+</div>
+
+<!-- HOW IT WORKS -->
+<section class="how-it-works" id="how-it-works">
+  <div class="how-label">HOW IT<br>WORKS</div>
+  <div class="how-grid">
+    <div class="how-col reveal">
+      <div class="how-num c1">01</div>
+      <div class="how-heading">ADD TO GROUP</div>
+      <div class="how-body">Add @PacPVPBot to any Telegram group. Each member gets a Solana wallet. No bridge. No CEX. No KYC.</div>
+      <div class="how-cmd c1">→ /start</div>
+    </div>
+    <div class="how-col reveal" style="transition-delay:60ms">
+      <div class="how-num c2">02</div>
+      <div class="how-heading">TRADE INSTANTLY</div>
+      <div class="how-body">One command. Choose your ticker, leverage, and size. Confirm in the group chat popup. Done.</div>
+      <div class="how-cmd c2">→ /long BTC 10x 500</div>
+    </div>
+    <div class="how-col reveal" style="transition-delay:120ms">
+      <div class="how-num c3">03</div>
+      <div class="how-heading">EVERYONE WATCHES</div>
+      <div class="how-body">Every position you open posts to the group automatically. Your wins are public. So are your losses.</div>
+      <div class="how-cmd c3">→ auto-posted</div>
+    </div>
+    <div class="how-col reveal" style="transition-delay:180ms">
+      <div class="how-num c4">04</div>
+      <div class="how-heading">COMPETE OR DIE</div>
+      <div class="how-body">Copy the winners. Countertrade the losers. Form a clan. Taunt rivals. Climb the leaderboard.</div>
+      <div class="how-cmd c4">→ /copytrade /taunt</div>
+    </div>
+  </div>
+</section>
+
+<!-- FEATURES -->
+<section class="features-section" id="features">
+  <div class="features-title reveal">FEATURES</div>
+  <div class="features-rule"></div>
+  <div class="features-grid">
+    <div class="feature-block reveal">
+      <div class="feature-tag">SOCIAL</div>
+      <div class="feature-name">GROUP LEADERBOARDS</div>
+      <div class="feature-desc">Per-group rankings by PnL. Daily, weekly, all-time. Only traders with real equity shown.</div>
+    </div>
+    <div class="feature-block reveal" style="transition-delay:60ms">
+      <div class="feature-tag">COPY TRADING</div>
+      <div class="feature-name">MIRROR ANY TRADER</div>
+      <div class="feature-desc">Subscribe to copy someone's positions automatically. Proportional sizing or fixed USD per trade.</div>
+    </div>
+    <div class="feature-block reveal" style="transition-delay:120ms">
+      <div class="feature-tag">SOCIAL</div>
+      <div class="feature-name">COUNTERTRADE</div>
+      <div class="feature-desc">Pick a specific user. Take the opposite side of every single trade they make. Declare war.</div>
+    </div>
+    <div class="feature-block reveal" style="transition-delay:180ms">
+      <div class="feature-tag">CLANS</div>
+      <div class="feature-name">CLAN BATTLE SYSTEM</div>
+      <div class="feature-desc">Form clans, compete in weekly PnL tournaments. Resets every Saturday. Top and bottom 5 announced.</div>
+    </div>
+    <div class="feature-block reveal" style="transition-delay:240ms">
+      <div class="feature-tag">SOCIAL</div>
+      <div class="feature-name">TAUNT SYSTEM</div>
+      <div class="feature-desc">Broadcast a message or sticker to a rival clan's group chats simultaneously. Drama included.</div>
+    </div>
+    <div class="feature-block reveal" style="transition-delay:300ms">
+      <div class="feature-tag">TRADING</div>
+      <div class="feature-name">FULL ORDER SUITE</div>
+      <div class="feature-desc">Limits, stop-loss, take-profit, stop-limit, pair trades (long one + short another in one command), presets.</div>
+    </div>
+    <div class="feature-block reveal" style="transition-delay:360ms">
+      <div class="feature-tag">ALERTS</div>
+      <div class="feature-name">PRICE ALERTS</div>
+      <div class="feature-desc">Set a price target. Get a DM when it hits. No app, no notifications, just Telegram.</div>
+    </div>
+    <div class="feature-block reveal" style="transition-delay:420ms">
+      <div class="feature-tag">REWARDS</div>
+      <div class="feature-name">UP TO 30% RAKEBACK</div>
+      <div class="feature-desc">Earn XP by trading. Level up to unlock fee tiers and up to 30% of your trading fees returned weekly in USDC.</div>
+    </div>
+    <div class="feature-block reveal" style="transition-delay:480ms">
+      <div class="feature-tag">REFERRALS</div>
+      <div class="feature-name">3-TIER REFERRAL TREE</div>
+      <div class="feature-desc">L1 earns 10%. L2 earns 3%. L3 earns 1%. Of every fee they pay. Forever. Auto-distributed.</div>
+    </div>
+    <div class="feature-block reveal" style="transition-delay:540ms">
+      <div class="feature-tag">TRACKING</div>
+      <div class="feature-name">WALLET TRACKING</div>
+      <div class="feature-desc">Track any Solana wallet. Their every Pacifica trade posts to your group in real time.</div>
+    </div>
+  </div>
+</section>
+
+<!-- LEADERBOARD -->
+<section class="leaderboard-section" id="leaderboard">
+  <div class="lb-left">
+    <div class="lb-title reveal">LIVE LEADERBOARD</div>
+    <div class="lb-subtitle reveal" style="transition-delay:60ms">GROUP — 7 DAYS</div>
+    <div class="lb-row reveal" style="transition-delay:120ms">
+      <div class="lb-rank r1">1</div>
+      <div><span class="lb-user">@degen_max</span><span class="lb-vol">$2.1M vol</span></div>
+      <div class="lb-pnl pos">+$84,200</div>
+    </div>
+    <div class="lb-row reveal" style="transition-delay:180ms">
+      <div class="lb-rank r2">2</div>
+      <div><span class="lb-user">@solana_king</span><span class="lb-vol">$890K vol</span></div>
+      <div class="lb-pnl pos">+$41,700</div>
+    </div>
+    <div class="lb-row reveal" style="transition-delay:240ms">
+      <div class="lb-rank r3">3</div>
+      <div><span class="lb-user">@pacifica_maxi</span><span class="lb-vol">$1.2M vol</span></div>
+      <div class="lb-pnl pos">+$28,400</div>
+    </div>
+    <div class="lb-row reveal" style="transition-delay:300ms">
+      <div class="lb-rank r4">4</div>
+      <div><span class="lb-user">@bear_prophet</span><span class="lb-vol">$340K vol</span></div>
+      <div class="lb-pnl pos">+$19,100</div>
+    </div>
+    <div class="lb-row reveal" style="transition-delay:360ms">
+      <div class="lb-rank r5">5</div>
+      <div><span class="lb-user">@rekt_daily</span><span class="lb-vol">$78K vol</span></div>
+      <div class="lb-pnl neg">−$4,200</div>
+    </div>
+  </div>
+  <div class="lb-right">
+    <div class="lb-bg-num">01</div>
+    <div class="lb-stat reveal">
+      <div class="lb-stat-num big">$43.2M</div>
+      <div class="lb-stat-label">TOTAL VOLUME TODAY</div>
+    </div>
+    <div class="lb-stat-divider"></div>
+    <div class="lb-stat reveal" style="transition-delay:60ms">
+      <div class="lb-stat-num med">8,421</div>
+      <div class="lb-stat-label">ACTIVE TRADERS</div>
+    </div>
+    <div class="lb-stat-divider"></div>
+    <div class="lb-stat reveal" style="transition-delay:120ms">
+      <div class="lb-stat-num med">2,341</div>
+      <div class="lb-stat-label">GROUP CHATS</div>
+    </div>
+  </div>
+</section>
+
+<!-- COMMANDS -->
+<section class="commands-section" id="commands">
+  <div class="commands-bg-text">ALL</div>
+  <div class="commands-grid">
+    <div class="cmd-col reveal">
+      <div class="cmd-col-accent trading"></div>
+      <div class="cmd-col-title trading">TRADING</div>
+      <div class="cmd-row"><span class="cmd-name trading">/long /short</span><span class="cmd-desc">open a perp position</span></div>
+      <div class="cmd-row"><span class="cmd-name trading">/close</span><span class="cmd-desc">partial or full close</span></div>
+      <div class="cmd-row"><span class="cmd-name trading">/limit</span><span class="cmd-desc">place limit order</span></div>
+      <div class="cmd-row"><span class="cmd-name trading">/stoploss /tp</span><span class="cmd-desc">conditional orders</span></div>
+      <div class="cmd-row"><span class="cmd-name trading">/pair</span><span class="cmd-desc">long + short, one command</span></div>
+      <div class="cmd-row"><span class="cmd-name trading">/presets</span><span class="cmd-desc">saved templates</span></div>
+      <div class="cmd-row"><span class="cmd-name trading">/orders</span><span class="cmd-desc">view and cancel orders</span></div>
+      <div class="cmd-row"><span class="cmd-name trading">/price /alert</span><span class="cmd-desc">price + push alerts</span></div>
+    </div>
+    <div class="cmd-col reveal" style="transition-delay:60ms">
+      <div class="cmd-col-accent social"></div>
+      <div class="cmd-col-title social">SOCIAL</div>
+      <div class="cmd-row"><span class="cmd-name social">/positions @user</span><span class="cmd-desc">view open positions</span></div>
+      <div class="cmd-row"><span class="cmd-name social">/pnl @user</span><span class="cmd-desc">render PnL chart</span></div>
+      <div class="cmd-row"><span class="cmd-name social">/chart BTC</span><span class="cmd-desc">candlestick + fills</span></div>
+      <div class="cmd-row"><span class="cmd-name social">/leaderboards</span><span class="cmd-desc">group rankings</span></div>
+      <div class="cmd-row"><span class="cmd-name social">/track</span><span class="cmd-desc">follow wallet trades</span></div>
+      <div class="cmd-row"><span class="cmd-name social">/send @user</span><span class="cmd-desc">tip USDC</span></div>
+      <div class="cmd-row"><span class="cmd-name social">/copytrade</span><span class="cmd-desc">mirror positions</span></div>
+      <div class="cmd-row"><span class="cmd-name social">/countertrade</span><span class="cmd-desc">bet against a user</span></div>
+    </div>
+    <div class="cmd-col reveal" style="transition-delay:120ms">
+      <div class="cmd-col-accent clans"></div>
+      <div class="cmd-col-title clans">CLANS + REWARDS</div>
+      <div class="cmd-row"><span class="cmd-name clans">/clan</span><span class="cmd-desc">create or manage clan</span></div>
+      <div class="cmd-row"><span class="cmd-name clans">/clanleaderboards</span><span class="cmd-desc">clan vs clan PnL</span></div>
+      <div class="cmd-row"><span class="cmd-name clans">/taunt</span><span class="cmd-desc">trash talk rivals</span></div>
+      <div class="cmd-row"><span class="cmd-name clans">/invite</span><span class="cmd-desc">3-tier referral link</span></div>
+      <div class="cmd-row"><span class="cmd-name clans">/rewards</span><span class="cmd-desc">claim earnings</span></div>
+      <div class="cmd-row"><span class="cmd-name clans">/points</span><span class="cmd-desc">XP level + rakeback</span></div>
+      <div class="cmd-row"><span class="cmd-name clans">/stats</span><span class="cmd-desc">full trading stats</span></div>
+      <div class="cmd-row"><span class="cmd-name clans">/wallet /withdraw</span><span class="cmd-desc">manage funds</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- FINAL CTA -->
+<section class="final-cta">
+  <div class="final-left">
+    <div class="final-headline reveal">
+      <div class="w">DON'T GET</div>
+      <div class="y">LIQUIDATED.</div>
+    </div>
+    <div class="final-sub reveal" style="transition-delay:60ms">
+      Free to start. No signup. No KYC.<br>
+      Your keys, your funds.<br>
+      Just add the bot and trade.
+    </div>
+  </div>
+  <div class="final-right">
+    <a href="https://t.me/PacPVPBot" target="_blank" rel="noopener" class="final-btn reveal">OPEN @PACPVPBOT IN TELEGRAM →</a>
+    <div class="final-powered reveal" style="transition-delay:60ms">Powered by Pacifica DEX · Solana · Builder code: PACPVP</div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-logo">
+    <svg viewBox="0 0 320 80" fill="none" xmlns="http://www.w3.org/2000/svg" style="height:22px;width:auto;">
+      <rect x="0" y="0" width="160" height="80" fill="#FFE500"/>
+      <rect x="160" y="0" width="160" height="80" fill="#0A0A0A"/>
+      <line x1="0" y1="40" x2="24" y2="40" stroke="#0A0A0A" stroke-width="2"/>
+      <line x1="12" y1="28" x2="12" y2="52" stroke="#0A0A0A" stroke-width="2"/>
+      <line x1="296" y1="40" x2="320" y2="40" stroke="#FFE500" stroke-width="2"/>
+      <line x1="308" y1="28" x2="308" y2="52" stroke="#FFE500" stroke-width="2"/>
+      <polygon points="152,0 168,0 160,80 144,80" fill="#E8001D"/>
+      <text x="80" y="60" text-anchor="middle" font-family="'Barlow Condensed', sans-serif" font-weight="900" font-style="italic" font-size="58" fill="#0A0A0A" letter-spacing="-1">PAC</text>
+      <text x="240" y="60" text-anchor="middle" font-family="'Barlow Condensed', sans-serif" font-weight="900" font-style="italic" font-size="58" fill="#FFE500" letter-spacing="-1">PVP</text>
+      <rect x="0" y="76" width="320" height="4" fill="#FF2D87"/>
+    </svg>
+  </div>
+  <div class="footer-links">
+    <a href="https://t.me/PacPVPBot" target="_blank" rel="noopener">Telegram</a>&nbsp;&nbsp;·&nbsp;&nbsp;
+    <a href="https://docs.pacifica.exchange" target="_blank" rel="noopener">Pacifica Docs</a>&nbsp;&nbsp;·&nbsp;&nbsp;
+    <a href="#" target="_blank" rel="noopener">Terms</a>
+  </div>
+  <div class="footer-copy">© 2025 PacPVP</div>
+</footer>
+
+<script>
+// Custom cursor
+const cursor = document.getElementById('cursor');
+document.addEventListener('mousemove', e => {
+  cursor.style.left = (e.clientX - 12) + 'px';
+  cursor.style.top = (e.clientY - 12) + 'px';
+});
+document.querySelectorAll('a, button').forEach(el => {
+  el.addEventListener('mouseenter', () => cursor.classList.add('hovering'));
+  el.addEventListener('mouseleave', () => cursor.classList.remove('hovering'));
+});
+// Hide custom cursor on touch devices
+if ('ontouchstart' in window || window.matchMedia('(hover: none)').matches) {
+  cursor.style.display = 'none';
+  document.documentElement.style.cursor = 'auto';
+  document.body.style.cursor = 'auto';
+}
+
+// Scroll reveal
+const observer = new IntersectionObserver((entries) => {
+  entries.forEach(entry => {
+    if (entry.isIntersecting) {
+      entry.target.classList.add('visible');
+    }
+  });
+}, { threshold: 0.1 });
+document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+
+// Live trade row flash
+let tradeIdx = 0;
+setInterval(() => {
+  const row = document.getElementById('tr' + tradeIdx);
+  if (row) {
+    row.style.background = 'rgba(255,229,0,0.12)';
+    setTimeout(() => { row.style.background = 'transparent'; }, 500);
+  }
+  tradeIdx = (tradeIdx + 1) % 4;
+}, 1800);
+</script>
+</body>
+</html>
